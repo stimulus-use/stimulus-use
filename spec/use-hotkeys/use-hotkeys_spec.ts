@@ -1,5 +1,6 @@
-import { Application } from '@hotwired/stimulus'
+import { Application, Controller } from '@hotwired/stimulus'
 import hotkeys from 'hotkeys-js'
+import { useHotkeys } from '../../src/hotkeys'
 import { nextFrame, TestLogger, keyDown, keyUp, setFixture } from '../helpers'
 import { UseSimpleLogController, UseAdvancedLogController } from './use_log_controller'
 import { fixtureBase, fixtureWithFilter } from './fixtures'
@@ -120,5 +121,52 @@ scenarios.forEach(scenario => {
         }
       })
     })
+  })
+})
+
+describe('nullable hotkey options', function () {
+  let application
+  let events
+
+  beforeAll(async function () {
+    events = []
+    class NullableOptionsController extends Controller {
+      connect() {
+        useHotkeys(this, {
+          hotkeys: {
+            x: {
+              handler: event => {
+                events.push(event.type)
+              },
+              options: { element: null, keyup: null }
+            },
+            z: {
+              handler: event => {
+                events.push(event.type)
+              },
+              options: { element: null, keydown: null, keyup: true }
+            }
+          }
+        })
+      }
+    }
+
+    application = Application.start()
+    setFixture('<div data-controller="nullable-options"></div>')
+    application.register('nullable-options', NullableOptionsController)
+    await nextFrame()
+  })
+
+  afterAll(async function () {
+    await application.stop()
+  })
+
+  it('uses the document and preserves keydown and keyup defaults', function () {
+    keyDown('body', { key: 'x', keyCode: 88, which: 88 })
+    keyUp('body', { key: 'x', keyCode: 88, which: 88 })
+    keyDown('body', { key: 'z', keyCode: 90, which: 90 })
+    keyUp('body', { key: 'z', keyCode: 90, which: 90 })
+
+    expect(events).to.deep.equal(['keydown', 'keyup'])
   })
 })
