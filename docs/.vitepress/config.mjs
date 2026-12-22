@@ -135,6 +135,7 @@ export default {
           { text: "useApplication", link: "/use-application" },
           { text: "useDispatch", link: "/use-dispatch" },
           { text: "useMeta", link: "/use-meta" },
+          { text: "useCookie", link: "/use-cookie" },
         ]
       }
     ]
