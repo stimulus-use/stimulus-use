@@ -3,42 +3,51 @@ import { camelize } from '../support/index'
 
 export interface CookieOptions {
   expires?: number
+  path?: string
   suffix?: boolean
 }
 
-export interface Cookie extends CookieOptions {
-  name: string
+export interface CookieAttributes {
   value: string
+  expires?: number
+  path?: string
 }
 
 const defaultOptions: CookieOptions = {
   expires: 30,
+  path: '/',
   suffix: true
 }
 
+const DAY_IN_MS = 24 * 60 * 60 * 1000
+
 export const useCookie = (controller: Controller, options: CookieOptions = {}) => {
-  const { expires, suffix } = Object.assign({}, defaultOptions, options)
+  const { expires, path, suffix } = Object.assign({}, defaultOptions, options)
+
   const getAccessorName = (cookieName: string) => {
     return suffix ? `${camelize(cookieName)}Cookie` : camelize(cookieName)
   }
 
   const defineCookieAccessors = (cookieName: string) => {
-    const accesorName = getAccessorName(cookieName)
+    const accessorName = getAccessorName(cookieName)
 
-    Object.defineProperty(controller, accesorName, {
-      get(): any {
-        const cookies = document.cookie.split(';').map(cookie => cookie.trim())
-        const matchingCookie = cookies.find(c => c.startsWith(cookieName + '='))
-        return matchingCookie ? matchingCookie.split('=')[1] : undefined
+    Object.defineProperty(controller, accessorName, {
+      configurable: true,
+      get(): string | undefined {
+        return readCookie(cookieName)
       },
-      set(newValue: any): any {
-        if (newValue === null) {
-          return clearCookie(cookieName)
+      set(newValue: string | CookieAttributes | null | undefined) {
+        if (newValue === null || newValue === undefined) {
+          clearCookie(cookieName, path!)
+          return
         }
 
-        const cookieValue = typeof newValue === 'string' ? newValue : newValue.value
-        const cookie = parseCookieString(cookieName + '=' + cookieValue) as Cookie
-        saveCookie(cookie, expires!)
+        const attributes: CookieAttributes = typeof newValue === 'object' ? newValue : { value: String(newValue) }
+
+        writeCookie(cookieName, String(attributes.value), {
+          expires: attributes.expires ?? expires!,
+          path: attributes.path ?? path!
+        })
       }
     })
   }
@@ -49,21 +58,31 @@ export const useCookie = (controller: Controller, options: CookieOptions = {}) =
   })
 }
 
-function parseCookieString(nameValue: string): Cookie {
-  let [cookieName, cookieValue] = nameValue.split('=')
-  return {
-    name: cookieName,
-    value: cookieValue
-  } as Cookie
+function readCookie(cookieName: string): string | undefined {
+  const prefix = `${encodeURIComponent(cookieName)}=`
+
+  const cookie = document.cookie
+    .split(';')
+    .map(cookie => cookie.trim())
+    .find(cookie => cookie.startsWith(prefix))
+
+  if (cookie === undefined) return undefined
+
+  const value = cookie.slice(prefix.length)
+
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
 }
 
-function saveCookie(cookie: Cookie, daysToExpire: number) {
-  const { name, value, expires = daysToExpire } = cookie
+function writeCookie(cookieName: string, value: string, { expires, path }: { expires: number; path: string }) {
+  const expiresAt = new Date(Date.now() + expires * DAY_IN_MS).toUTCString()
 
-  const date = new Date(new Date().getTime() + expires * 24 * 60 * 60 * 1000).toUTCString()
-  document.cookie = `${name}=${value};expires=${date};`
+  document.cookie = `${encodeURIComponent(cookieName)}=${encodeURIComponent(value)}; expires=${expiresAt}; path=${path}`
 }
 
-function clearCookie(cookieName: string) {
-  document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC;`
+function clearCookie(cookieName: string, path: string) {
+  document.cookie = `${encodeURIComponent(cookieName)}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=${path}`
 }

@@ -109,3 +109,140 @@ scenarios.forEach(scenario => {
     })
   })
 })
+
+describe('useCookie cookie attributes and encoding', function () {
+  let application: Application
+  let controller: any
+
+  beforeEach(async function () {
+    currentOptions = defaultOptions
+    clearBrowserCookies()
+
+    application = Application.start()
+    setFixture(fixtureBase)
+    application.register('cookie', UseLogController)
+    await nextFrame()
+    controller = application.controllers[0]
+  })
+
+  afterEach(async function () {
+    cleanupFixture()
+    application.stop()
+    clearBrowserCookies()
+    await nextFrame()
+  })
+
+  it('uses the per-cookie expires when assigning an object', function () {
+    controller.lunchCookie = { value: 'pasta', expires: -1 }
+    expect(getCookieValue('lunch')).to.equal(undefined)
+
+    controller.lunchCookie = { value: 'pasta', expires: 1 }
+    expect(controller.lunchCookie).to.equal('pasta')
+  })
+
+  it('stores non-string values as strings', function () {
+    controller.lunchCookie = 42
+    expect(controller.lunchCookie).to.equal('42')
+  })
+
+  it('round-trips values containing "=", ";" and spaces', function () {
+    controller.lunchCookie = 'a=b; c d'
+    expect(controller.lunchCookie).to.equal('a=b; c d')
+  })
+
+  it('reads values containing "=" set outside of the mixin', function () {
+    document.cookie = 'lunch=abc==; path=/'
+    expect(controller.lunchCookie).to.equal('abc==')
+  })
+
+  describe('cookie path', function () {
+    const cookieDescriptor = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie')!
+    let writes: string[]
+
+    // The test page is served from "/", where the browser's default path is already "/",
+    // so record the written cookie strings to check the path attribute itself.
+    beforeEach(function () {
+      writes = []
+      Object.defineProperty(document, 'cookie', {
+        configurable: true,
+        get: () => cookieDescriptor.get!.call(document),
+        set: (value: string) => {
+          writes.push(value)
+          cookieDescriptor.set!.call(document, value)
+        }
+      })
+    })
+
+    afterEach(function () {
+      delete (document as any).cookie
+    })
+
+    it('writes and clears cookies on path "/" by default', function () {
+      controller.lunchCookie = 'pasta'
+      controller.lunchCookie = null
+
+      expect(writes).to.have.length(2)
+      writes.forEach(write => expect(write).to.match(/; path=\/$/))
+    })
+
+    it('writes to a custom path when assigning an object', function () {
+      controller.lunchCookie = { value: 'pasta', path: '/nested' }
+
+      expect(writes[0]).to.match(/; path=\/nested$/)
+      // the page is on "/", so a cookie scoped to "/nested" is not visible here
+      expect(controller.lunchCookie).to.equal(undefined)
+    })
+
+    it('uses the path option', async function () {
+      application.stop()
+      currentOptions = { ...defaultOptions, path: '/nested' }
+      application = Application.start()
+      application.register('cookie', UseLogController)
+      await nextFrame()
+
+      application.controllers[0].lunchCookie = 'pasta'
+      currentOptions = defaultOptions
+
+      expect(writes[0]).to.match(/; path=\/nested$/)
+    })
+  })
+
+  it('does not match cookies whose name only starts with the declared name', function () {
+    document.cookie = 'lunchbox=red; path=/'
+    expect(controller.lunchCookie).to.equal(undefined)
+  })
+})
+
+describe('useCookie global expires option', function () {
+  let application: Application
+  let controller: any
+
+  beforeEach(async function () {
+    currentOptions = { ...defaultOptions, expires: -1 }
+    clearBrowserCookies()
+
+    application = Application.start()
+    setFixture(fixtureBase)
+    application.register('cookie', UseLogController)
+    await nextFrame()
+    controller = application.controllers[0]
+  })
+
+  afterEach(async function () {
+    cleanupFixture()
+    application.stop()
+    clearBrowserCookies()
+    currentOptions = defaultOptions
+    await nextFrame()
+  })
+
+  it('applies the expires option to every cookie', function () {
+    controller.lunchCookie = 'pasta'
+    expect(getCookieValue('lunch')).to.equal(undefined)
+  })
+
+  it('lets a per-cookie expires override the expires option', function () {
+    controller.lunchCookie = { value: 'pasta', expires: 1 }
+    expect(controller.lunchCookie).to.equal('pasta')
+  })
+})
