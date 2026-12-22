@@ -46,7 +46,16 @@ export class UseHotkeys extends StimulusUse {
       const handler = (definition as HotkeyDefinition).handler.bind(this.controller)
       const callback = (e: KeyboardEvent, hotkeysEvent: HotkeysEvent) => handler(e, hotkeysEvent)
 
-      hotkeys(hotkey, options, callback)
+      hotkeys(
+        hotkey,
+        {
+          ...options,
+          element: options?.element ?? undefined,
+          keyup: options?.keyup === null ? false : options?.keyup,
+          keydown: options?.keydown === null ? false : options?.keydown
+        },
+        callback
+      )
       this.registrations.push({ hotkey, scope: options?.scope || 'all', callback })
     }
   }
