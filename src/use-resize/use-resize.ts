@@ -4,6 +4,7 @@ import { ResizeComposableController } from './resize-controller'
 
 export interface ResizeOptions {
   element?: Element
+  box?: ResizeObserverBoxOptions
   dispatchEvent?: boolean
   eventPrefix?: boolean | string
 }
@@ -17,30 +18,46 @@ export const useResize = (composableController: Controller, options: ResizeOptio
   const controller = composableController as ResizeComposableController
   const { dispatchEvent, eventPrefix } = Object.assign({}, defaultOptions, options)
   const targetElement: Element = options?.element || controller.element
+  const box = options?.box
+
+  let frame: number | null = null
 
   const callback = (entries: ResizeObserverEntry[]) => {
-    const [entry] = entries
-    method(controller, 'resize').call(controller, entry.contentRect)
+    if (frame !== null) cancelAnimationFrame(frame)
 
-    // emit a custom "controllerIdentifier:resize" event
-    if (dispatchEvent) {
-      const eventName = composeEventName('resize', controller, eventPrefix)
-      const appearEvent = extendedEvent(eventName, null, {
-        controller,
-        entry
-      })
-      targetElement.dispatchEvent(appearEvent)
-    }
+    frame = requestAnimationFrame(() => {
+      frame = null
+
+      const [entry] = entries
+      method(controller, 'resize').call(controller, entry.contentRect)
+
+      // emit a custom "controllerIdentifier:resize" event
+      if (dispatchEvent) {
+        const eventName = composeEventName('resize', controller, eventPrefix)
+
+        const appearEvent = extendedEvent(eventName, null, {
+          controller,
+          entry
+        })
+
+        targetElement.dispatchEvent(appearEvent)
+      }
+    })
   }
 
   const controllerDisconnect = controller.disconnect.bind(controller)
-
   const observer = new ResizeObserver(callback)
 
   const observe = () => {
-    observer.observe(targetElement)
+    observer.observe(targetElement, box ? { box } : undefined)
   }
+
   const unobserve = () => {
+    if (frame !== null) {
+      cancelAnimationFrame(frame)
+      frame = null
+    }
+
     observer.unobserve(targetElement)
   }
 

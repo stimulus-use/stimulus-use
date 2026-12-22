@@ -1,9 +1,9 @@
-# useDispatch
+# useDispatch <Badge type="warning" text="Deprecated" />
 
 Adds a `dispatch` helper function to emit custom events. Useful to communicate between different controllers.
 
-
-!> **Deprecated**: `useDispatch()` is deprecated. Please use the built-in `this.dispatch()` function from Stimulus: https://stimulus.hotwired.dev/reference/controllers#cross-controller-coordination-with-events
+>[!WARNING]
+> **Deprecated**: `useDispatch()` is deprecated. Please use the built-in `this.dispatch()` function from Stimulus: https://stimulus.hotwired.dev/reference/controllers#cross-controller-coordination-with-events
 
 ## Migration guide
 
@@ -62,6 +62,8 @@ dispatch(eventName, detail = {})
 |-----------------------|-------------|
 | `eventName` | a mandatory string for the name of the event to emit.|
 | `detail` | A payload object that will be passed through the event and available for the receiver with `event.detail` |
+
+`dispatch()` returns the created `CustomEvent`, which you can use to inspect the event or check whether it was cancelled (for example via `event.defaultPrevented`).
 
 ## Usage
 

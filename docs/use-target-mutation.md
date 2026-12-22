@@ -1,6 +1,8 @@
 # useTargetMutation
 
-`useTargetMutation` tracks when targets are added and removed to your controller.
+`useTargetMutation` tracks when targets are added, updated and removed to your controller.
+
+!> **Deprecated**: `[target]TargetAdded` and `[target]TargetRemoved` are deprecated. Please use the built-in `[target]TargetConnected()` and `[target]TargetDisconnected()` functions from Stimulus: https://stimulus.hotwired.dev/reference/targets#connected-and-disconnected-callbacks
 
 It adds three new behaviors to your Stimulus controller for each target you specify:
 
@@ -122,12 +124,13 @@ export default class extends TargetMutationController {
   }
 
   locationTargetChanged(element) {
-    // triggered when a locationTarget is removed
+    // triggered when a locationTarget is changed
   }
 
 }
 ```
-**Extending a controller with options **
+
+**Extending a controller with options**
 
 ```js
 import { TargetMutationController } from 'stimulus-use'
@@ -146,8 +149,19 @@ export default class extends TargetMutationController {
   }
 
   locationTargetChanged(element) {
-    // triggered when a locationTarget is removed
+    // triggered when a locationTarget is changed
   }
 
+}
+```
+
+## Controlling observation
+
+`useTargetMutation` returns an `[observe, unobserve]` tuple so you can start and stop observing manually. Observation starts automatically when the mixin is called and is cleaned up automatically when the controller disconnects. When extending `TargetMutationController`, the same functions are available as `this.observe()` and `this.unobserve()`.
+
+```js
+connect() {
+  const [observe, unobserve] = useTargetMutation(this)
+  // later: unobserve() to pause, observe() to resume
 }
 ```

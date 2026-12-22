@@ -30,6 +30,7 @@ export interface HotkeysOptions extends StimulusUseOptions {
 export class UseHotkeys extends StimulusUse {
   controller: Controller
   hotkeysOptions: HotkeysOptions
+  registrations: { hotkey: string; scope: string; callback: KeyHandler }[] = []
 
   constructor(controller: Controller, hotkeysOptions: HotkeysOptions) {
     super(controller, hotkeysOptions)
@@ -41,17 +42,18 @@ export class UseHotkeys extends StimulusUse {
 
   bind = () => {
     for (const [hotkey, definition] of Object.entries(this.hotkeysOptions.hotkeys as any)) {
+      const options = (definition as HotkeyDefinition).options
       const handler = (definition as HotkeyDefinition).handler.bind(this.controller)
-      hotkeys(hotkey, (definition as HotkeyDefinition).options, (e: KeyboardEvent) =>
-        handler(e, e as unknown as HotkeysEvent)
-      )
+      const callback = (e: KeyboardEvent, hotkeysEvent: HotkeysEvent) => handler(e, hotkeysEvent)
+
+      hotkeys(hotkey, options, callback)
+      this.registrations.push({ hotkey, scope: options?.scope || 'all', callback })
     }
   }
 
   unbind = () => {
-    for (const hotkey in this.hotkeysOptions.hotkeys as any) {
-      hotkeys.unbind(hotkey)
-    }
+    this.registrations.forEach(({ hotkey, scope, callback }) => hotkeys.unbind(hotkey, scope, callback))
+    this.registrations = []
   }
 
   private enhanceController() {
@@ -82,8 +84,9 @@ const convertSimpleHotkeyDefinition = (definition: SimpleHotkeyDefinition): Hotk
 const coerceOptions = (options: HotkeysOptions | HotkeyDefinitions): HotkeysOptions => {
   if (!options.hotkeys) {
     const hotkeys = {}
+    const { filter, ...definitions } = options as HotkeysOptions
 
-    Object.entries(options as HotkeyDefinitions).forEach(([hotkey, definition]) => {
+    Object.entries(definitions as HotkeyDefinitions).forEach(([hotkey, definition]) => {
       Object.defineProperty(hotkeys, hotkey, {
         value: convertSimpleHotkeyDefinition(definition as SimpleHotkeyDefinition),
         writable: false,
@@ -92,7 +95,8 @@ const coerceOptions = (options: HotkeysOptions | HotkeyDefinitions): HotkeysOpti
     })
 
     options = {
-      hotkeys
+      hotkeys,
+      filter
     }
   }
 
