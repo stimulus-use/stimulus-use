@@ -1,23 +1,26 @@
 # useCookie
 
-Adds getters and setters to easily read cookies and provides a simple API to set and clear cookies.
+Adds getters and setters to easily read, write and clear cookies.
 
-Simply list at the top of your controller the list of cookie names you need (static cookieNames = [])
+Simply list at the top of your controller the list of cookie names you need (`static cookieNames = []`)
 
 Accessors are then automatically defined by the mixin.
-- Getter/Setter name is a camelized conversion of the cookie name with the optional `Cookie` suffix. `user_id`  becomes `userIdCookie`
+- Accessor name is a camelized conversion of the cookie name with an optional `Cookie` suffix. `user_id` becomes `userIdCookie`
+- Names and values are URI-encoded when written and decoded when read, so values can contain characters like `=`, `;` or spaces
+- Getters return the value as a string, or `undefined` if the cookie is not set
 
 **Options:**
 
 | Option| Description | Default value |
 |-----------------------|-------------|---------------------|
-| `expires` | Expire date of a cookie in days. Can be overriden on the options object on a per cookie basis |30|
-| `suffix` | prepend or not `Cookie` to the accessor's name. Default is true to remain consistent with `Value` and `Class` API |true|
+| `expires` | Number of days until the cookie expires. Can be overridden per cookie when assigning an object. |30|
+| `path` | Path the cookie is written to and cleared from. Can be overridden per cookie when assigning an object. |`'/'`|
+| `suffix` | append or not `Cookie` to the accessor's name. Default is true to remain consistent with `Value` and `Class` API |true|
 
 
 **Example**
 ```js
-useCookie(this, { expires: 30, suffix: true }) // Same as useCookie(this)
+useCookie(this, { expires: 30, path: '/', suffix: true }) // Same as useCookie(this)
 ```
 
 ## Usage
@@ -29,33 +32,33 @@ import { Controller } from '@hotwired/stimulus'
 import { useCookie } from 'stimulus-use'
 
 export default class extends Controller {
-    static cookieNames = ['dessert', 'colorScheme']
+  static cookieNames = ['dessert', 'colorScheme']
 
-    connect() {
-        useCookie(this)
-        // Or pass an object to change the expires value (default 30 days):
-        // useCookie(this, { expires: 30, suffix: true })
+  connect() {
+    useCookie(this)
+    // Or pass an object to change the defaults:
+    // useCookie(this, { expires: 7, path: '/admin' })
 
-        // Getters are initialized for the declared cookieNames.
-        // For a cookie with name 'colorScheme' and value 'dark'
-        this.colorSchemeCookie // dark
+    // Getters are defined for the declared cookieNames.
+    // For a cookie with name 'colorScheme' and value 'dark'
+    this.colorSchemeCookie // 'dark'
 
-        // You can save new cookies with the [name]Cookie setter
-        this.dessertCookie = "cake"
+    // Save a cookie with the [name]Cookie setter
+    this.dessertCookie = 'cake'
+    this.dessertCookie // 'cake'
 
-        // Passing an object allows you to override the default expires value
-        this.dessertCookie = {
-            value: "pancakes",
-            expires: 12 // Days to expire
-        }
-
-        // Individual getters
-        this.dessertCookie // cake
-        this.foodCookie // pasta 
-        this.breakfastCookie // pancakes 
-
-        // To immediately expire a cookie:
-        this.dessertCookie = null
-        this.dessertCookie // undefined 
+    // Assign an object to override expires or path for this cookie
+    this.dessertCookie = {
+      value: 'pancakes',
+      expires: 12, // days
+      path: '/kitchen'
     }
+
+    // Assign null (or undefined) to clear a cookie
+    this.dessertCookie = null
+    this.dessertCookie // undefined
+  }
 }
+```
+
+A cookie can only be cleared from the path it was written to. If you write a cookie with a custom `path`, clear it from the same `path` (set the `path` option, or clear it with `document.cookie` directly).
