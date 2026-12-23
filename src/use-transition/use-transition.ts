@@ -16,13 +16,13 @@ export interface TransitionOptions {
   removeToClasses?: boolean
 }
 
-const alpineNames: object = {
-  enterFromClass: 'enter',
-  enterActiveClass: 'enterStart',
-  enterToClass: 'enterEnd',
-  leaveFromClass: 'leave',
-  leaveActiveClass: 'leaveStart',
-  leaveToClass: 'leaveEnd'
+const alpineNames: Record<string, string> = {
+  enterFrom: 'transitionEnterClass',
+  enterActive: 'transitionEnterStartClass',
+  enterTo: 'transitionEnterEndClass',
+  leaveFrom: 'transitionLeaveClass',
+  leaveActive: 'transitionLeaveStartClass',
+  leaveTo: 'transitionLeaveEndClass'
 }
 
 const defaultOptions = {
@@ -214,8 +214,7 @@ export const useTransition = (composableController: Controller, options: Transit
 
 function getAttribute(name: string, options: TransitionOptions, dataset: DOMStringMap): string[] {
   const datasetName = `transition${name[0].toUpperCase()}${name.substr(1)}`
-  const datasetAlpineName = (alpineNames as any)[name]
-  const classes = (options as any)[name] || dataset[datasetName] || dataset[datasetAlpineName] || ' '
+  const classes = (options as any)[name] || dataset[datasetName] || dataset[alpineNames[name]] || ' '
   return isEmpty(classes) ? [] : classes.split(' ')
 }
 
