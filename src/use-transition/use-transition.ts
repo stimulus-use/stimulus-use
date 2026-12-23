@@ -73,7 +73,7 @@ export const useTransition = (composableController: Controller, options: Transit
     const enterToClasses = getAttribute('enterTo', options, dataset)
     const leaveToClasses = getAttribute('leaveTo', options, dataset)
 
-    if (!!hiddenClass) {
+    if (hiddenClass) {
       targetElement.classList.remove(hiddenClass)
     }
 
@@ -202,12 +202,12 @@ export const useTransition = (composableController: Controller, options: Transit
     cancelTransition(targetElement)
     controller.transitioned = transitioned
     if (transitioned) {
-      if (!!hiddenClass) {
+      if (hiddenClass) {
         targetElement.classList.remove(hiddenClass)
       }
       enter()
     } else {
-      if (!!hiddenClass) {
+      if (hiddenClass) {
         targetElement.classList.add(hiddenClass)
       }
       leave()

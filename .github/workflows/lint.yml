@@ -3,6 +3,24 @@ name: Lint
 on: [push, pull_request]
 
 jobs:
+  oxlint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: '.node-version'
+          cache: 'yarn'
+
+      - name: Yarn install
+        run: yarn install
+
+      - name: Run oxlint
+        run: yarn lint
+
   oxfmt:
     runs-on: ubuntu-latest
     steps:
@@ -19,4 +37,4 @@ jobs:
         run: yarn install
 
       - name: Run oxfmt
-        run: yarn lint
+        run: yarn format:check

@@ -16,11 +16,10 @@ export function throttle(func: Function, wait: number = defaultWait): Function {
 
   return function (this: any): any {
     const args = arguments
-    const context = this
 
     if (!inThrottle) {
       inThrottle = true
-      func.apply(context, args)
+      func.apply(this, args)
       setTimeout(() => (inThrottle = false), wait)
     }
   }

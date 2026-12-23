@@ -14,5 +14,5 @@ export class ApplicationController<ElementType extends Element = Element> extend
   }
 
   declare metaValue: (name: string) => string
-  declare dispatch: (eventName: String, detail: any) => CustomEvent
+  declare dispatch: (eventName: string, detail: any) => CustomEvent
 }
