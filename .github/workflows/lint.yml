@@ -3,7 +3,7 @@ name: Lint
 on: [push, pull_request]
 
 jobs:
-  prettier:
+  oxfmt:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -18,5 +18,5 @@ jobs:
       - name: Yarn install
         run: yarn install
 
-      - name: Run prettier
+      - name: Run oxfmt
         run: yarn lint

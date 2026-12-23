@@ -1,16 +1,17 @@
 {
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "arrowParens": "avoid",
   "bracketSpacing": true,
-  "parser": "typescript",
   "printWidth": 120,
   "semi": false,
   "singleQuote": true,
   "tabWidth": 2,
   "trailingComma": "none",
   "useTabs": false,
+  "sortPackageJson": false,
   "overrides": [
     {
-      "files": "*.json",
+      "files": ["*.json"],
       "options": {
         "printWidth": 200
       }

@@ -24,7 +24,8 @@ class DebugController extends Controller {
   }
 }
 
-const deprecationWarnings = (spy: any) =>  spy.mock.calls.filter((args: any[]) => String(args[0]).includes('stimulusUseDebug'))
+const deprecationWarnings = (spy: any) =>
+  spy.mock.calls.filter((args: any[]) => String(args[0]).includes('stimulusUseDebug'))
 
 describe(`StimulusUse debug mode`, function () {
   describe('with application.debug', function () {

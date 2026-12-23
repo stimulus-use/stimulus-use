@@ -8,8 +8,8 @@ Thanks for your interest in contributing to `stimulus-use`!
 - `yarn install`
 - `yarn start` - to run the local dev server with examples
 - `yarn test` - to run the unit tests
-- `yarn lint` - to run the linter with ESLint
-- `yarn format` - to format changes with Prettier
+- `yarn lint` - to check formatting with Oxfmt
+- `yarn format` - to format changes with Oxfmt
 - `yarn build` - to bundle the app into static files for production
 
 ## Preview builds
