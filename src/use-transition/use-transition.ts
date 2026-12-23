@@ -55,9 +55,9 @@ export const useTransition = (composableController: Controller, options: Transit
     options
   )
 
-  const controllerEnter = controller.enter?.bind(controller)
-  const controllerLeave = controller.leave?.bind(controller)
-  const controllerToggleTransition = controller.toggleTransition?.bind(controller)
+  const controllerEnter = originalMethod(controller.enter)?.bind(controller)
+  const controllerLeave = originalMethod(controller.leave)?.bind(controller)
+  const controllerToggleTransition = originalMethod(controller.toggleTransition)?.bind(controller)
 
   async function enter(event?: Event) {
     if (controller.transitioned) return
@@ -225,6 +225,9 @@ export const useTransition = (composableController: Controller, options: Transit
   }
 
   initialState()
+  originalMethods.set(enter, controllerEnter)
+  originalMethods.set(leave, controllerLeave)
+  originalMethods.set(toggleTransition, controllerToggleTransition)
   Object.assign(controller, { enter, leave, toggleTransition })
   return [enter, leave, toggleTransition]
 }
@@ -262,4 +265,10 @@ async function nextAnimationFrame() {
 
 function isEmpty(str: string): boolean {
   return str.length === 0 || !str.trim()
+}
+
+const originalMethods = new WeakMap<Function, Function | undefined>()
+
+function originalMethod<T extends Function>(method?: T): T | undefined {
+  return method && originalMethods.has(method) ? (originalMethods.get(method) as T | undefined) : method
 }
