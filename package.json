@@ -42,8 +42,8 @@
     "test:watch": "vitest",
     "test:treeshake": "npx agadoo",
     "lint": "oxlint",
-    "format": "oxfmt \"src/**/*.ts\" \"spec/**/*.ts\" \"playground/**/*.js\" vitest.config.mts",
-    "format:check": "oxfmt --check \"src/**/*.ts\" \"spec/**/*.ts\" \"playground/**/*.js\" vitest.config.mts",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "clean": "rimraf dist *.tsbuildinfo coverage",
     "docs:dev": "vitepress dev docs/",
     "docs:build": "vitepress build docs/"
