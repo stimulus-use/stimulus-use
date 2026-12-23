@@ -23,7 +23,7 @@ function metaValue(name: string) {
 function typeCast(value: any): any {
   try {
     return JSON.parse(value)
-  } catch (o_O) {
+  } catch {
     return value
   }
 }

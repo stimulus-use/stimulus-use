@@ -1,6 +1,7 @@
 .DS_Store
 .gitignore
 .oxfmtrc.json
+.oxlintrc.json
 tsconfig.json
 yarn.lock
 yarn-error.log

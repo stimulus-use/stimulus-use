@@ -4,7 +4,7 @@ import { Logger } from './logger'
 export interface StimulusUseOptions {
   debug?: boolean
   logger?: Logger
-  dispatchEvent?: Boolean
+  dispatchEvent?: boolean
   eventPrefix?: boolean | string
   element?: Element
 }
@@ -24,7 +24,7 @@ export class StimulusUse {
   debug: boolean
   logger: Logger
   controllerId: string | undefined
-  dispatchEvent?: Boolean
+  dispatchEvent?: boolean
   eventPrefix?: boolean | string
   targetElement: Element
 

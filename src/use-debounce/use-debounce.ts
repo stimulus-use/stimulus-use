@@ -23,7 +23,6 @@ export const debounce = (
 
   return function (this: any): any {
     const args = Array.from(arguments)
-    const context = this
     const params = args.map(arg => (arg instanceof Event ? (arg as any).params : undefined))
     const currentTargets = args.map(arg => (arg instanceof Event ? arg.currentTarget : undefined))
 
@@ -34,7 +33,7 @@ export const debounce = (
           Object.defineProperty(arg, 'currentTarget', { configurable: true, value: currentTargets[index] })
         }
       })
-      return fn.apply(context, args)
+      return fn.apply(this, args)
     }
 
     const startOfBurst = timeoutId === null

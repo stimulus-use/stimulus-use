@@ -1,5 +1,5 @@
 import { Application } from '@hotwired/stimulus'
-import { nextFrame, TestLogger, click, remove, setFixture } from '../helpers'
+import { nextFrame, TestLogger, setFixture } from '../helpers'
 import UseLogController from './use_log_controller'
 import { fixtureBase } from './fixtures'
 
