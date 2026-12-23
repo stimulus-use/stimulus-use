@@ -28,7 +28,7 @@ describe('useTransition interrupted transitions', function () {
 
   afterEach(async function () {
     cleanupFixture()
-    await application.stop()
+    application.stop()
     await nextFrame()
   })
 

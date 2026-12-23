@@ -19,7 +19,7 @@ describe('useTransition Alpine directive style', function () {
 
   afterEach(async function () {
     cleanupFixture()
-    await application.stop()
+    application.stop()
     await nextFrame()
   })
 

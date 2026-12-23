@@ -37,7 +37,7 @@ describe('useTransition reconnecting', function () {
 
   afterEach(async function () {
     cleanupFixture()
-    await application.stop()
+    application.stop()
     await nextFrame()
   })
 
