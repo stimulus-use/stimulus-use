@@ -64,6 +64,7 @@ export const useTransition = (composableController: Controller, options: Transit
 
     controller.transitioned = true
     controllerEnter && controllerEnter(event)
+    cancelTransition(targetElement)
 
     const enterFromClasses = getAttribute('enterFrom', options, dataset)
     const enterActiveClasses = getAttribute('enterActive', options, dataset)
@@ -77,7 +78,7 @@ export const useTransition = (composableController: Controller, options: Transit
     if (!removeToClasses) {
       removeClasses(targetElement, leaveToClasses)
     }
-    await transition(
+    const completed = await transition(
       targetElement,
       enterFromClasses,
       enterActiveClasses,
@@ -87,10 +88,11 @@ export const useTransition = (composableController: Controller, options: Transit
       removeToClasses
     )
 
-    if (leaveAfter > 0) {
-      setTimeout(() => {
+    if (completed && leaveAfter > 0) {
+      const timeout = setTimeout(() => {
         leave(event)
       }, leaveAfter)
+      runningTransitions.set(targetElement, () => clearTimeout(timeout))
     }
   }
 
@@ -98,6 +100,7 @@ export const useTransition = (composableController: Controller, options: Transit
     if (!controller.transitioned) return
     controller.transitioned = false
     controllerLeave && controllerLeave(event)
+    cancelTransition(targetElement)
 
     const leaveFromClasses = getAttribute('leaveFrom', options, dataset)
     const leaveActiveClasses = getAttribute('leaveActive', options, dataset)
@@ -108,7 +111,7 @@ export const useTransition = (composableController: Controller, options: Transit
       removeClasses(targetElement, enterToClasses)
     }
 
-    await transition(
+    const completed = await transition(
       targetElement,
       leaveFromClasses,
       leaveActiveClasses,
@@ -118,7 +121,7 @@ export const useTransition = (composableController: Controller, options: Transit
       removeToClasses
     )
 
-    if (!!hiddenClass) {
+    if (completed && !!hiddenClass) {
       targetElement.classList.add(hiddenClass)
     }
   }
@@ -141,7 +144,7 @@ export const useTransition = (composableController: Controller, options: Transit
     hiddenClass: string,
     preserveOriginalClass: boolean,
     removeEndClasses: boolean
-  ) {
+  ): Promise<boolean> {
     // if there's any overlap between the current set of classes and initialClasses/activeClasses/endClasses,
     // we should remove them before we start and add them back at the end
     const stashedClasses: string[] = []
@@ -150,6 +153,13 @@ export const useTransition = (composableController: Controller, options: Transit
       activeClasses.forEach(cls => element.classList.contains(cls) && cls !== hiddenClass && stashedClasses.push(cls))
       endClasses.forEach(cls => element.classList.contains(cls) && cls !== hiddenClass && stashedClasses.push(cls))
     }
+
+    let cancelled = false
+    runningTransitions.set(element, () => {
+      cancelled = true
+      removeClasses(element, [...initialClasses, ...activeClasses, ...endClasses])
+      addClasses(element, stashedClasses)
+    })
 
     // Add initial class before element start transition
     addClasses(element, initialClasses)
@@ -160,6 +170,7 @@ export const useTransition = (composableController: Controller, options: Transit
     // Add active class before element start transition and maitain it during the entire transition.
     addClasses(element, activeClasses)
     await nextAnimationFrame()
+    if (cancelled) return false
 
     // remove the initial class on frame after the beginning of the transition
     removeClasses(element, initialClasses)
@@ -169,6 +180,9 @@ export const useTransition = (composableController: Controller, options: Transit
 
     // dynamically comput the duration of the transition from the style of the element
     await afterTransition(element)
+    if (cancelled) return false
+
+    runningTransitions.delete(element)
 
     // remove both activeClasses and endClasses
     removeClasses(element, activeClasses)
@@ -178,9 +192,12 @@ export const useTransition = (composableController: Controller, options: Transit
 
     // restore the overlaping classes
     addClasses(element, stashedClasses)
+
+    return true
   }
 
   function initialState() {
+    cancelTransition(targetElement)
     controller.transitioned = transitioned
     if (transitioned) {
       if (!!hiddenClass) {
@@ -217,6 +234,13 @@ function getAttribute(name: string, options: TransitionOptions, dataset: DOMStri
   const datasetAlpineName = (alpineNames as any)[name]
   const classes = (options as any)[name] || dataset[datasetName] || dataset[datasetAlpineName] || ' '
   return isEmpty(classes) ? [] : classes.split(' ')
+}
+
+const runningTransitions = new WeakMap<Element, () => void>()
+
+function cancelTransition(element: Element) {
+  runningTransitions.get(element)?.()
+  runningTransitions.delete(element)
 }
 
 async function afterTransition(element: Element): Promise<number> {
