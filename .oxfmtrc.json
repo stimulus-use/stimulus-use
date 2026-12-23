@@ -9,6 +9,7 @@
   "trailingComma": "none",
   "useTabs": false,
   "sortPackageJson": false,
+  "ignorePatterns": [".all-contributorsrc", ".github", ".vscode", "docs", "*.md", "*.html", "*.css"],
   "overrides": [
     {
       "files": ["*.json"],
