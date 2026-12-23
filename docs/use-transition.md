@@ -168,3 +168,78 @@ Finally, you'll need custom CSS to add your transition behavior. This will cause
     display: none;
 }
 ```
+
+## Multiple elements
+
+To transition more than one element, list their target names in a static `transitions` array, as you would define your `targets`. Then call `useTransition(this)` in your `connect()` callback.
+
+```html
+<div data-controller="modal">
+  <div
+    data-modal-target="backdrop"
+    data-transition-enter-active="transition ease-out duration-300"
+    data-transition-enter-from="opacity-0"
+    data-transition-enter-to="opacity-100"
+    data-transition-leave-active="transition ease-in duration-200"
+    data-transition-leave-from="opacity-100"
+    data-transition-leave-to="opacity-0"
+  ></div>
+
+  <div
+    data-modal-target="dialog"
+    data-transition-enter-active="transition ease-out duration-300"
+    data-transition-enter-from="opacity-0 scale-95"
+    data-transition-enter-to="opacity-100 scale-100"
+    data-transition-leave-active="transition ease-in duration-200"
+    data-transition-leave-from="opacity-100 scale-100"
+    data-transition-leave-to="opacity-0 scale-95"
+  >
+    <button data-action="modal#close">Close</button>
+  </div>
+</div>
+```
+
+```js
+import { Controller } from '@hotwired/stimulus'
+import { useTransition } from 'stimulus-use'
+
+export default class extends Controller {
+  static targets = ['backdrop', 'dialog']
+  static transitions = ['backdrop', 'dialog']
+
+  connect() {
+    useTransition(this)
+    this.enter()
+  }
+
+  async close() {
+    if (await this.leave()) this.element.remove()
+  }
+}
+```
+
+| Method | Description |
+|-----------------------|-------------|
+| `enter()`, `leave()`, `toggleTransition()` | Transition all the elements at once. |
+| `enter[Name]()`, `leave[Name]()` | Transition only the targets with that name, for example `enterBackdrop()` or `leaveDialog()`. |
+
+`this.transitioned` is `true` as long as at least one name is entered, and `toggleTransition()` leaves in that case. Targets added later start in the current state of their name.
+
+If your controller defines one of these methods itself, it is called when that transition starts.
+
+To set defaults for a name, use an object with any of the options above except `element`. The `data-transition-*` attributes on the element take precedence over these defaults.
+
+```js
+static transitions = [
+  'backdrop',
+  { name: 'dialog', enterActive: 'transition ease-out duration-300', hiddenClass: 'd-none' }
+]
+```
+
+Options passed to `useTransition(this, options)` apply to every name. If you pass the `element` option, `static transitions` is ignored.
+
+## Waiting for a transition
+
+`enter()`, `leave()` and `toggleTransition()` return a promise that resolves once the transition is over, for a single element as well as for multiple elements. With multiple elements it waits for the slowest one.
+
+The promise resolves with `true` if the transition completed, and with `false` if another transition took over, for example because `enter()` was called while the element was still leaving.
