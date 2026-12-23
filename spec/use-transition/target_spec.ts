@@ -19,7 +19,7 @@ describe('useTransition data-transition-target', function () {
 
   afterEach(async function () {
     cleanupFixture()
-    await application.stop()
+    application.stop()
     await nextFrame()
   })
 

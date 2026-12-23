@@ -92,7 +92,7 @@ export const useTransition = (composableController: Controller, options: Transit
 
     if (completed && leaveAfter > 0) {
       const timeout = setTimeout(() => {
-        leave(event)
+        void leave(event)
       }, leaveAfter)
       runningTransitions.set(targetElement, () => clearTimeout(timeout))
     }
@@ -132,9 +132,9 @@ export const useTransition = (composableController: Controller, options: Transit
     controllerToggleTransition && controllerToggleTransition(event)
 
     if (controller.transitioned) {
-      leave()
+      void leave()
     } else {
-      enter()
+      void enter()
     }
   }
 
@@ -205,12 +205,12 @@ export const useTransition = (composableController: Controller, options: Transit
       if (hiddenClass) {
         targetElement.classList.remove(hiddenClass)
       }
-      enter()
+      void enter()
     } else {
       if (hiddenClass) {
         targetElement.classList.add(hiddenClass)
       }
-      leave()
+      void leave()
     }
   }
 

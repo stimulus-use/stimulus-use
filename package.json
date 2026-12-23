@@ -56,6 +56,7 @@
     "hotkeys-js": "^4.1.4",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "playwright": "^1.62.1",
     "rimraf": "^6.1.3",
     "rolldown": "1.5.1",
