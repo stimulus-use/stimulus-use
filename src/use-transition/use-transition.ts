@@ -38,7 +38,9 @@ export const useTransition = (composableController: Controller, options: Transit
   let targetFromAttribute
 
   if (targetName) {
-    targetFromAttribute = (controller as any)[`${targetName}Target`]
+    targetFromAttribute =
+      controller.targets.findAll(targetName).find(element => element !== controller.element) ||
+      (controller as any)[`${targetName}Target`]
   }
 
   const targetElement = options?.element || targetFromAttribute || controller.element
