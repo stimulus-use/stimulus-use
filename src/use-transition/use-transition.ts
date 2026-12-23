@@ -16,6 +16,12 @@ export interface TransitionOptions {
   removeToClasses?: boolean
 }
 
+export interface TransitionDefinition extends Omit<TransitionOptions, 'element'> {
+  name: string
+}
+
+type TransitionState = Pick<TransitionComposableController, 'transitioned' | 'enter' | 'leave' | 'toggleTransition'>
+
 const alpineNames: Record<string, string> = {
   enterFrom: 'transitionEnterClass',
   enterActive: 'transitionEnterStartClass',
@@ -34,6 +40,10 @@ const defaultOptions = {
 
 export const useTransition = (composableController: Controller, options: TransitionOptions = {}) => {
   const controller = composableController as TransitionComposableController
+  const definitions = (controller.constructor as any).transitions as (string | TransitionDefinition)[] | undefined
+
+  if (definitions && !options.element) return transitionTargets(controller, definitions, options)
+
   const targetName = (controller.element as HTMLElement).dataset.transitionTarget
   let targetFromAttribute
 
@@ -43,8 +53,15 @@ export const useTransition = (composableController: Controller, options: Transit
       (controller as any)[`${targetName}Target`]
   }
 
-  const targetElement = options?.element || targetFromAttribute || controller.element
+  return transitionElement(controller, options?.element || targetFromAttribute || controller.element, options)
+}
 
+function transitionElement(
+  controller: TransitionState,
+  targetElement: Element,
+  options: TransitionOptions,
+  preferAttributes = false
+) {
   // data attributes are only available on HTMLElement and SVGElement
   if (!(targetElement instanceof HTMLElement || targetElement instanceof SVGElement)) return
   const dataset = targetElement.dataset
@@ -61,17 +78,29 @@ export const useTransition = (composableController: Controller, options: Transit
   const controllerLeave = originalMethod(controller.leave)?.bind(controller)
   const controllerToggleTransition = originalMethod(controller.toggleTransition)?.bind(controller)
 
-  async function enter(event?: Event) {
-    if (controller.transitioned) return
+  let running = Promise.resolve(true)
 
+  function enter(event?: Event): Promise<boolean> {
+    if (!controller.transitioned) running = runEnter(event)
+
+    return running
+  }
+
+  function leave(event?: Event): Promise<boolean> {
+    if (controller.transitioned) running = runLeave(event)
+
+    return running
+  }
+
+  async function runEnter(event?: Event) {
     controller.transitioned = true
     controllerEnter && controllerEnter(event)
     cancelTransition(targetElement)
 
-    const enterFromClasses = getAttribute('enterFrom', options, dataset)
-    const enterActiveClasses = getAttribute('enterActive', options, dataset)
-    const enterToClasses = getAttribute('enterTo', options, dataset)
-    const leaveToClasses = getAttribute('leaveTo', options, dataset)
+    const enterFromClasses = getAttribute('enterFrom', options, dataset, preferAttributes)
+    const enterActiveClasses = getAttribute('enterActive', options, dataset, preferAttributes)
+    const enterToClasses = getAttribute('enterTo', options, dataset, preferAttributes)
+    const leaveToClasses = getAttribute('leaveTo', options, dataset, preferAttributes)
 
     if (!!hiddenClass) {
       targetElement.classList.remove(hiddenClass)
@@ -96,18 +125,19 @@ export const useTransition = (composableController: Controller, options: Transit
       }, leaveAfter)
       runningTransitions.set(targetElement, () => clearTimeout(timeout))
     }
+
+    return completed
   }
 
-  async function leave(event?: Event) {
-    if (!controller.transitioned) return
+  async function runLeave(event?: Event) {
     controller.transitioned = false
     controllerLeave && controllerLeave(event)
     cancelTransition(targetElement)
 
-    const leaveFromClasses = getAttribute('leaveFrom', options, dataset)
-    const leaveActiveClasses = getAttribute('leaveActive', options, dataset)
-    const leaveToClasses = getAttribute('leaveTo', options, dataset)
-    const enterToClasses = getAttribute('enterTo', options, dataset)
+    const leaveFromClasses = getAttribute('leaveFrom', options, dataset, preferAttributes)
+    const leaveActiveClasses = getAttribute('leaveActive', options, dataset, preferAttributes)
+    const leaveToClasses = getAttribute('leaveTo', options, dataset, preferAttributes)
+    const enterToClasses = getAttribute('enterTo', options, dataset, preferAttributes)
 
     if (!removeToClasses) {
       removeClasses(targetElement, enterToClasses)
@@ -126,16 +156,14 @@ export const useTransition = (composableController: Controller, options: Transit
     if (completed && !!hiddenClass) {
       targetElement.classList.add(hiddenClass)
     }
+
+    return completed
   }
 
-  function toggleTransition(event: Event) {
+  function toggleTransition(event?: Event) {
     controllerToggleTransition && controllerToggleTransition(event)
 
-    if (controller.transitioned) {
-      leave()
-    } else {
-      enter()
-    }
+    return controller.transitioned ? leave() : enter()
   }
 
   async function transition(
@@ -234,9 +262,136 @@ export const useTransition = (composableController: Controller, options: Transit
   return [enter, leave, toggleTransition]
 }
 
-function getAttribute(name: string, options: TransitionOptions, dataset: DOMStringMap): string[] {
+function transitionTargets(
+  controller: TransitionComposableController,
+  definitions: (string | TransitionDefinition)[],
+  options: TransitionOptions
+) {
+  const methods = controller as any
+
+  const groups = definitions.map(definition => {
+    const { name, ...overrides } = typeof definition === 'string' ? { name: definition } : definition
+    const groupOptions: TransitionOptions = { ...options, ...overrides }
+    const suffix = `${name[0].toUpperCase()}${name.slice(1)}`
+
+    return {
+      name,
+      suffix,
+      options: groupOptions,
+      transitioned: !!groupOptions.transitioned,
+      states: new WeakMap<Element, TransitionState>(),
+      controllerEnter: originalMethod(methods[`enter${suffix}`])?.bind(controller),
+      controllerLeave: originalMethod(methods[`leave${suffix}`])?.bind(controller),
+      controllerTargetConnected: originalMethod(methods[`${name}TargetConnected`])?.bind(controller)
+    }
+  })
+
+  type Group = (typeof groups)[number]
+
+  const controllerEnter = originalMethod(controller.enter)?.bind(controller)
+  const controllerLeave = originalMethod(controller.leave)?.bind(controller)
+  const controllerToggleTransition = originalMethod(controller.toggleTransition)?.bind(controller)
+
+  function connectElement(group: Group, element: Element) {
+    const state: TransitionState = {
+      transitioned: group.transitioned,
+      // leaveAfter makes an element leave on its own, the group follows once all its elements have left
+      leave(event) {
+        if (!group.transitioned || statesFor(group).some(state => state.transitioned)) return
+
+        const others = groups.filter(other => other !== group)
+        change([group], false, event, !others.some(other => other.transitioned))
+      }
+    }
+
+    group.states.set(element, state)
+    transitionElement(state, element, { ...group.options, transitioned: group.transitioned }, true)
+
+    return state
+  }
+
+  function statesFor(group: Group) {
+    return controller.targets
+      .findAll(group.name)
+      .map(element => group.states.get(element) || connectElement(group, element))
+  }
+
+  async function change(changing: Group[], transitioned: boolean, event?: Event, all = false) {
+    const pending = changing.filter(group => group.transitioned !== transitioned)
+
+    // elements added since the last change need to start from the current state
+    changing.forEach(statesFor)
+    pending.forEach(group => (group.transitioned = transitioned))
+    controller.transitioned = groups.some(group => group.transitioned)
+
+    if (all && pending.length > 0) {
+      const callback = transitioned ? controllerEnter : controllerLeave
+      callback && callback(event)
+    }
+
+    pending.forEach(group => {
+      const callback = transitioned ? group.controllerEnter : group.controllerLeave
+      callback && callback(event)
+    })
+
+    const completed = await Promise.all(
+      changing
+        .filter(group => group.transitioned === transitioned)
+        .flatMap(statesFor)
+        .map(state => (transitioned ? state.enter?.(event) : state.leave?.(event)))
+    )
+
+    return !completed.includes(false) && changing.every(group => group.transitioned === transitioned)
+  }
+
+  const enter = (event?: Event) => change(groups, true, event, true)
+  const leave = (event?: Event) => change(groups, false, event, true)
+  const toggleTransition = (event?: Event) => {
+    controllerToggleTransition && controllerToggleTransition(event)
+
+    return controller.transitioned ? leave() : enter()
+  }
+
+  const install = (name: string, method: Function, original?: Function) => {
+    originalMethods.set(method, original)
+    methods[name] = method
+  }
+
+  groups.forEach(group => {
+    const { name, suffix, states, controllerTargetConnected } = group
+
+    statesFor(group)
+
+    install(`enter${suffix}`, (event?: Event) => change([group], true, event), group.controllerEnter)
+    install(`leave${suffix}`, (event?: Event) => change([group], false, event), group.controllerLeave)
+    install(
+      `${name}TargetConnected`,
+      (element: Element) => {
+        if (states.get(element)?.transitioned !== group.transitioned) connectElement(group, element)
+        controllerTargetConnected && controllerTargetConnected(element)
+      },
+      controllerTargetConnected
+    )
+  })
+
+  install('enter', enter, controllerEnter)
+  install('leave', leave, controllerLeave)
+  install('toggleTransition', toggleTransition, controllerToggleTransition)
+  controller.transitioned = groups.some(group => group.transitioned)
+
+  return [enter, leave, toggleTransition]
+}
+
+function getAttribute(
+  name: string,
+  options: TransitionOptions,
+  dataset: DOMStringMap,
+  preferAttributes: boolean
+): string[] {
   const datasetName = `transition${name[0].toUpperCase()}${name.substr(1)}`
-  const classes = (options as any)[name] || dataset[datasetName] || dataset[alpineNames[name]] || ' '
+  const option = (options as any)[name]
+  const attribute = dataset[datasetName] || dataset[alpineNames[name]]
+  const classes = (preferAttributes ? attribute || option : option || attribute) || ' '
   return isEmpty(classes) ? [] : classes.split(' ')
 }
 
