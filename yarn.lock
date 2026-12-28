@@ -1173,9 +1173,9 @@ hookable@^5.5.3:
   integrity sha512-Yc+BQe8SvoXH1643Qez1zqLRmbA5rCL+sSmk6TVos0LWVfNIB7PGncdlId77WzLGSIB5KaWgTaNTs2lNVEI6VQ==
 
 hotkeys-js@^4.1.4:
-  version "4.1.4"
-  resolved "https://registry.yarnpkg.com/hotkeys-js/-/hotkeys-js-4.1.4.tgz#05eea8ad1a75f88ad513afe80c67f23ec8742edc"
-  integrity sha512-RwTcrHKL2fwFtzZ/3+IPDLFnbWLAmZgmPOcfpxde5eyhlGjFViiB2jm1iOSMo9FLjvX8ussMTTODc8/Ays6hIw==
+  version "4.1.5"
+  resolved "https://registry.yarnpkg.com/hotkeys-js/-/hotkeys-js-4.1.5.tgz#e3b82bb06ab15117da920d0ff72f093c6d463e67"
+  integrity sha512-YyvAQ7ebjpVgStu4yTM/63EjWKWkpGi1XDN5Kpp9JBFkS8T0oA+A5xVfl3qls4WkqI5W4saMwFZOzwoj23i4MQ==
 
 html-void-elements@^3.0.0:
   version "3.0.0"
