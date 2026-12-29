@@ -1,6 +1,6 @@
-import { Controller } from '@hotwired/stimulus'
-import { StimulusUse, StimulusUseOptions } from '../stimulus-use'
-import { HoverComposableController } from './hover-controller'
+import type { Controller } from '@hotwired/stimulus'
+import { StimulusUse, type StimulusUseOptions } from '../stimulus-use'
+import type { HoverComposableController } from './hover-controller'
 
 export interface HoverOptions extends StimulusUseOptions {
   element?: Element

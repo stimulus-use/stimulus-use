@@ -1,5 +1,5 @@
-import { StimulusUse, StimulusUseOptions } from '../stimulus-use'
-import { MutationComposableController } from './mutation-controller'
+import { StimulusUse, type StimulusUseOptions } from '../stimulus-use'
+import type { MutationComposableController } from './mutation-controller'
 
 export interface MutationControllerOptions {
   element?: Element

@@ -1,4 +1,4 @@
-import { Controller } from '@hotwired/stimulus'
+import type { Controller } from '@hotwired/stimulus'
 
 export const method = (controller: Controller, methodName: string): Function => {
   const method = (controller as any)[methodName]

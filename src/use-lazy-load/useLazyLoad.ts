@@ -1,4 +1,4 @@
-import { LazyLoadComposableController } from './lazy-load-controller'
+import type { LazyLoadComposableController } from './lazy-load-controller'
 import { method } from '../support/index'
 
 export const useLazyLoad = (controller: LazyLoadComposableController, options?: IntersectionObserverInit) => {
