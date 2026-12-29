@@ -1,5 +1,5 @@
-import { Controller, Context } from '@hotwired/stimulus'
-import { IdleOptions, useIdle } from './use-idle'
+import { Controller, type Context } from '@hotwired/stimulus'
+import { type IdleOptions, useIdle } from './use-idle'
 
 export class IdleComposableController extends Controller {
   isIdle: boolean = false

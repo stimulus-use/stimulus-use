@@ -1,6 +1,6 @@
-import { Controller } from '@hotwired/stimulus'
-import { StimulusUse, StimulusUseOptions } from '../stimulus-use'
-import { VisibilityComposableController } from './visibility-controller'
+import type { Controller } from '@hotwired/stimulus'
+import { StimulusUse, type StimulusUseOptions } from '../stimulus-use'
+import type { VisibilityComposableController } from './visibility-controller'
 
 export interface VisibilityOptions extends StimulusUseOptions {}
 

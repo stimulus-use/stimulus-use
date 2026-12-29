@@ -1,5 +1,5 @@
-import { Controller, Context } from '@hotwired/stimulus'
-import { useVisibility, VisibilityOptions } from './use-visibility'
+import { Controller, type Context } from '@hotwired/stimulus'
+import { useVisibility, type VisibilityOptions } from './use-visibility'
 
 export class VisibilityComposableController extends Controller {
   isVisible: boolean = false

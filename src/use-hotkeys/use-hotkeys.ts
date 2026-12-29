@@ -1,6 +1,6 @@
-import { Controller } from '@hotwired/stimulus'
-import hotkeys, { KeyHandler, HotkeysEvent } from 'hotkeys-js'
-import { StimulusUse, StimulusUseOptions } from '../stimulus-use'
+import type { Controller } from '@hotwired/stimulus'
+import hotkeys, { type KeyHandler, type HotkeysEvent } from 'hotkeys-js'
+import { StimulusUse, type StimulusUseOptions } from '../stimulus-use'
 
 // from https://github.com/jaywcjlove/hotkeys/blob/0a8c8bc1d6579e6d89a735d3573239fcf138b0e6/index.d.ts#L13-L20
 type Options = {

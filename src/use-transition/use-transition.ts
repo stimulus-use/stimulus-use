@@ -1,5 +1,5 @@
-import { Controller } from '@hotwired/stimulus'
-import { TransitionComposableController } from './transition-controller'
+import type { Controller } from '@hotwired/stimulus'
+import type { TransitionComposableController } from './transition-controller'
 
 export interface TransitionOptions {
   element?: Element

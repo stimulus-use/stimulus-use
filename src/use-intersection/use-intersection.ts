@@ -1,5 +1,5 @@
-import { Controller } from '@hotwired/stimulus'
-import { IntersectionComposableController } from './intersection-controller'
+import type { Controller } from '@hotwired/stimulus'
+import type { IntersectionComposableController } from './intersection-controller'
 import { method, extendedEvent, composeEventName } from '../support/index'
 
 export interface IntersectionOptions extends IntersectionObserverInit {

@@ -1,5 +1,5 @@
-import { Context, Controller } from '@hotwired/stimulus'
-import { TargetMutationOptions, useTargetMutation } from './use-target-mutation'
+import { type Context, Controller } from '@hotwired/stimulus'
+import { type TargetMutationOptions, useTargetMutation } from './use-target-mutation'
 
 export class TargetMutationComposableController extends Controller {
   [index: string]: any

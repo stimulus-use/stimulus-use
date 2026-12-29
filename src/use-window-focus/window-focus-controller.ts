@@ -1,5 +1,5 @@
-import { Controller, Context } from '@hotwired/stimulus'
-import { useWindowFocus, WindowFocusOptions } from './use-window-focus'
+import { Controller, type Context } from '@hotwired/stimulus'
+import { useWindowFocus, type WindowFocusOptions } from './use-window-focus'
 
 export class WindowFocusComposableController extends Controller {
   hasFocus: boolean = false

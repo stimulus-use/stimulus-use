@@ -1,6 +1,6 @@
-import { Controller } from '@hotwired/stimulus'
+import type { Controller } from '@hotwired/stimulus'
 import { composeEventName, extendedEvent, method } from '../support/index'
-import { ResizeComposableController } from './resize-controller'
+import type { ResizeComposableController } from './resize-controller'
 
 export interface ResizeOptions {
   element?: Element

@@ -1,6 +1,6 @@
-import { Controller } from '@hotwired/stimulus'
-import { StimulusUse, StimulusUseOptions } from '../stimulus-use'
-import { WindowFocusComposableController } from './window-focus-controller'
+import type { Controller } from '@hotwired/stimulus'
+import { StimulusUse, type StimulusUseOptions } from '../stimulus-use'
+import type { WindowFocusComposableController } from './window-focus-controller'
 
 export interface WindowFocusOptions extends StimulusUseOptions {
   interval?: number

@@ -1,5 +1,5 @@
-import { Controller } from '@hotwired/stimulus'
-import { IdleComposableController } from './idle-controller'
+import type { Controller } from '@hotwired/stimulus'
+import type { IdleComposableController } from './idle-controller'
 import { extendedEvent, method, composeEventName } from '../support/index'
 
 const defaultEvents = ['mousemove', 'mousedown', 'resize', 'keydown', 'touchstart', 'wheel']

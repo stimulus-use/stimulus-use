@@ -1,4 +1,4 @@
-import { Controller } from '@hotwired/stimulus'
+import type { Controller } from '@hotwired/stimulus'
 
 const findDescriptor = (controller: Controller, name: string): PropertyDescriptor | undefined => {
   let prototype = Object.getPrototypeOf(controller)

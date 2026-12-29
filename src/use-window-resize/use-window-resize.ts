@@ -1,5 +1,5 @@
-import { Controller } from '@hotwired/stimulus'
-import { WindowResizeComposableController } from './window-resize-controller'
+import type { Controller } from '@hotwired/stimulus'
+import type { WindowResizeComposableController } from './window-resize-controller'
 import { method } from '../support/index'
 
 export interface WindowResizePayload {

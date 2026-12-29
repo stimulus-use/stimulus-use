@@ -1,5 +1,5 @@
-import { Controller } from '@hotwired/stimulus'
-import { useDispatch, DispatchOptions } from '../use-dispatch/index'
+import type { Controller } from '@hotwired/stimulus'
+import { useDispatch, type DispatchOptions } from '../use-dispatch/index'
 
 export type ApplicationOptions = DispatchOptions & {
   overwriteDispatch?: boolean
