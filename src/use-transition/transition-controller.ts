@@ -1,5 +1,5 @@
-import { Controller, Context } from '@hotwired/stimulus'
-import { useTransition, TransitionOptions } from './use-transition'
+import { Controller, type Context } from '@hotwired/stimulus'
+import { useTransition, type TransitionOptions } from './use-transition'
 
 export class TransitionComposableController extends Controller {
   transitioned: boolean = false

@@ -1,6 +1,6 @@
-import { Controller, Context } from '@hotwired/stimulus'
+import { Controller, type Context } from '@hotwired/stimulus'
 import { useApplication } from './use-application'
-import { DispatchOptions } from '../use-dispatch'
+import type { DispatchOptions } from '../use-dispatch'
 
 export class ApplicationController<ElementType extends Element = Element> extends Controller<ElementType> {
   options?: DispatchOptions

@@ -1,5 +1,5 @@
-import { Controller } from '@hotwired/stimulus'
-import { Logger } from './logger'
+import type { Controller } from '@hotwired/stimulus'
+import type { Logger } from './logger'
 
 export interface StimulusUseOptions {
   debug?: boolean

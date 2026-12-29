@@ -8,6 +8,7 @@
     "rootDir": "src",
     "target": "es2020",
     "removeComments": true,
+    "verbatimModuleSyntax": true,
     "outDir": "dist"
   },
   "include": ["src"]

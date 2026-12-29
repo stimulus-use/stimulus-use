@@ -1,5 +1,5 @@
-import { Context, Controller } from '@hotwired/stimulus'
-import { HoverOptions, useHover } from './use-hover'
+import { type Context, Controller } from '@hotwired/stimulus'
+import { type HoverOptions, useHover } from './use-hover'
 
 export class HoverComposableController extends Controller {
   declare mouseEnter?: () => void

@@ -1,6 +1,6 @@
-import { Controller } from '@hotwired/stimulus'
+import type { Controller } from '@hotwired/stimulus'
 import { composeEventName, extendedEvent, isElementInViewport } from '../support/index'
-import { ClickOutsideComposableController } from './click-outside-controller'
+import type { ClickOutsideComposableController } from './click-outside-controller'
 
 export interface ClickOutsideOptions {
   element?: Element

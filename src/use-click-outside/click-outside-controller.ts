@@ -1,5 +1,5 @@
-import { Context, Controller } from '@hotwired/stimulus'
-import { ClickOutsideOptions, useClickOutside } from './use-click-outside'
+import { type Context, Controller } from '@hotwired/stimulus'
+import { type ClickOutsideOptions, useClickOutside } from './use-click-outside'
 
 export class ClickOutsideComposableController extends Controller {
   declare clickOutside?: (event: Event) => void

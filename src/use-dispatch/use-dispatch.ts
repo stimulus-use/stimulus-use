@@ -1,6 +1,6 @@
 import { composeEventName } from '../support/index'
-import { Controller } from '@hotwired/stimulus'
-import { StimulusUse, StimulusUseOptions } from '../stimulus-use'
+import type { Controller } from '@hotwired/stimulus'
+import { StimulusUse, type StimulusUseOptions } from '../stimulus-use'
 
 export interface DispatchOptions extends StimulusUseOptions {
   element?: Element

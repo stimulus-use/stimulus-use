@@ -1,7 +1,7 @@
-import { Controller } from '@hotwired/stimulus'
-import { StimulusUse, StimulusUseOptions } from '../stimulus-use'
+import type { Controller } from '@hotwired/stimulus'
+import { StimulusUse, type StimulusUseOptions } from '../stimulus-use'
 import { method } from '../support/index'
-import { TargetMutationComposableController } from './target-mutation-controller'
+import type { TargetMutationComposableController } from './target-mutation-controller'
 
 export interface TargetMutationOptions extends StimulusUseOptions {
   targets?: string[]

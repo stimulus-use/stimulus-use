@@ -1,5 +1,5 @@
-import { Context, Controller } from '@hotwired/stimulus'
-import { MutationOptions, useMutation } from './use-mutation'
+import { type Context, Controller } from '@hotwired/stimulus'
+import { type MutationOptions, useMutation } from './use-mutation'
 
 export class MutationComposableController extends Controller {
   declare mutate?: (entries: MutationRecord[]) => void

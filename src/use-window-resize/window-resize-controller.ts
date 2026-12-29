@@ -1,5 +1,5 @@
-import { Controller, Context } from '@hotwired/stimulus'
-import { useWindowResize, WindowResizePayload } from './use-window-resize'
+import { Controller, type Context } from '@hotwired/stimulus'
+import { useWindowResize, type WindowResizePayload } from './use-window-resize'
 
 export class WindowResizeComposableController extends Controller {
   declare windowResize?: (payload: WindowResizePayload) => void

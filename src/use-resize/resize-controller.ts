@@ -1,5 +1,5 @@
-import { Controller, Context } from '@hotwired/stimulus'
-import { useResize, ResizeOptions } from './use-resize'
+import { Controller, type Context } from '@hotwired/stimulus'
+import { useResize, type ResizeOptions } from './use-resize'
 
 export class ResizeComposableController extends Controller {
   declare resize?: (contentRect: DOMRectReadOnly) => void

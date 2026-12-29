@@ -1,5 +1,5 @@
-import { Controller, Context } from '@hotwired/stimulus'
-import { useIntersection, IntersectionOptions } from './use-intersection'
+import { Controller, type Context } from '@hotwired/stimulus'
+import { useIntersection, type IntersectionOptions } from './use-intersection'
 
 export class IntersectionComposableController extends Controller {
   declare appear?: (entry: IntersectionObserverEntry, observer: IntersectionObserver) => void
